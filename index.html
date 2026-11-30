@@ -256,13 +256,14 @@ function renderLogin(mode='login'){
     <p class="sub">${mode==='login'?'Log in to vote, comment and post.':'Everyone starts as a smooth brain. The swarm decides the rest.'}</p>
     <div class="seg"><button data-mode="login" class="${mode==='login'?'on':''}">Log in</button><button data-mode="signup" class="${mode==='signup'?'on':''}">Sign up</button></div>
     <form id="authF">
-      ${mode==='signup'?`<label class="field"><span>Username</span><input id="aU" required minlength="3" maxlength="24" pattern="[a-z0-9_.]{3,24}" placeholder="lowercase, numbers, _ ." autocapitalize="none"></label>`:''}
+      ${mode==='signup'?`<label class="field"><span>Username</span><input id="aU" required maxlength="24" placeholder="letters, numbers, _ and ." autocapitalize="none" autocorrect="off" spellcheck="false"></label>`:''}
       <label class="field"><span>Email</span><input id="aE" type="email" required autocomplete="email"></label>
       <label class="field"><span>Password</span><input id="aP" type="password" required minlength="6" autocomplete="${mode==='login'?'current-password':'new-password'}"></label>
       <div class="err" id="aErr"></div>
       <button class="btn" style="width:100%">${mode==='login'?'Log in':'Create account'}</button>
     </form></div></div>`;
   view.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => renderLogin(b.dataset.mode));
+  const uIn = $('#aU'); if(uIn) uIn.oninput = () => { const c = uIn.value.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_.]/g,''); if(c !== uIn.value) uIn.value = c; };
   $('#authF').onsubmit = async e => {
     e.preventDefault(); const err = $('#aErr'); err.textContent = '';
     const email = $('#aE').value.trim(), password = $('#aP').value;
@@ -273,20 +274,25 @@ function renderLogin(mode='login'){
         if(error) throw error; location.hash = '#foryou';
       } else {
         const username = $('#aU').value.trim().toLowerCase();
+        if(!/^[a-z0-9_.]{3,24}$/.test(username)) throw new Error('Username must be 3 to 24 characters: letters, numbers, _ or .');
         const { data:taken } = await sb.from('profiles').select('id').eq('username', username).maybeSingle();
         if(taken) throw new Error('That username is taken');
         const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ username }, emailRedirectTo: location.href.split('#')[0] }});
         if(error) throw error;
-        if(!data.session){ err.style.color = '#7cf0a8'; err.textContent = 'Check your email to confirm, then log in.'; }
+        if(!data.session){
+          const li = await sb.auth.signInWithPassword({ email, password });
+          if(li.error){ err.style.color = '#9ff0c9'; err.textContent = 'Account made. Check your email to confirm it, then log in.'; }
+          else location.hash = '#foryou';
+        }
         else location.hash = '#foryou';
       }
-    }catch(x){ err.style.color=''; err.textContent = x.message || 'Something went wrong'; }
+    }catch(x){ err.style.color=''; err.textContent = /rate limit/i.test(x.message||'') ? 'Too many sign-ups right now. Try again in a bit.' : (x.message || 'Something went wrong'); }
     btn.disabled = false;
   };
 }
 
 /* ---------- feed ---------- */
-const POST_SEL = '*, profiles(username, avatar_url, karma)';
+const POST_SEL = '*, profiles!posts_user_id_fkey(username, avatar_url, karma)';
 async function fetchFeed(mode){
   if(mode==='following'){
     if(!me) return null;
@@ -419,7 +425,7 @@ async function openComments(p){
   cPost = p; pickedGif = null; paintChip();
   $('#cSheet').classList.add('open'); $('#cTitle').textContent = 'Buzz';
   $('#cList').innerHTML = '<div class="spin"></div>';
-  const { data } = await sb.from('comments').select('*, profiles(username, avatar_url, karma)').eq('post_id', p.id).order('score',{ascending:false}).order('created_at').limit(300);
+  const { data } = await sb.from('comments').select('*, profiles!comments_user_id_fkey(username, avatar_url, karma)').eq('post_id', p.id).order('score',{ascending:false}).order('created_at').limit(300);
   cVotes = new Map();
   if(me && data?.length){ const { data:v } = await sb.from('comment_votes').select('comment_id,value').eq('user_id',me.id).in('comment_id', data.map(c=>c.id)); (v||[]).forEach(r=>cVotes.set(r.comment_id, r.value)); }
   cPost.comments = data||[]; paintComments();
@@ -460,7 +466,7 @@ $('#cForm').onsubmit = async e => {
   e.preventDefault(); if(needLogin()) return closeSheets();
   const body = $('#cInput').value.trim();
   if(!body && !pickedGif) return;
-  const { data, error } = await sb.from('comments').insert({ post_id:cPost.id, user_id:me.id, body, gif_url:pickedGif }).select('*, profiles(username, avatar_url, karma)').single();
+  const { data, error } = await sb.from('comments').insert({ post_id:cPost.id, user_id:me.id, body, gif_url:pickedGif }).select('*, profiles!comments_user_id_fkey(username, avatar_url, karma)').single();
   if(error) return toast('Could not post comment');
   $('#cInput').value=''; pickedGif=null; paintChip();
   cPost.comments.push(data); cPost.comment_count++; paintComments();
