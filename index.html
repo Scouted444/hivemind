@@ -10,10 +10,10 @@
 <style>
 /* VOICE: plain-spoken and sure of itself, like a site a small team built by hand.
    IDEA: a forum that happens to be video. Posts read like posts: who, the clip, the score, the words.
-   PICTURE: the clip framed between a name row and an action row; karma shown as flair tags.
-   COLOUR: plain white page, ink black text, videos in a black frame, one signal orange #ff5b2e for up and action, steel blue #5b8cff for down. No gradients.
+   PICTURE: the clip framed between a name row and an action row; rep shown as a coloured dot and a word.
+   COLOUR: plain white page, ink black text, videos in a black frame, one deep violet #5b3df5 for up and action, brick red #e0473a for down. No gradients.
    TYPE: Schibsted Grotesk throughout, tabular numbers. LAYOUT: one column, plain bottom bar. */
-:root{--bg:#ffffff;--panel:#f4f4f2;--panel2:#eaeae7;--line:#e4e3df;--ink:#141414;--mute:#6f6d68;--acc:#ff4f1f;--up:#ff4f1f;--down:#3d6df2;--dead:#d92b2b;
+:root{--bg:#ffffff;--panel:#f4f4f2;--panel2:#eaeae7;--line:#e4e3df;--ink:#141414;--mute:#6f6d68;--acc:#5b3df5;--up:#5b3df5;--down:#e0473a;--dead:#d92b2b;
   --navh:58px;--dock:58px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
@@ -64,9 +64,9 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .pill.off{opacity:.5}
 .cap{margin:0;padding:2px 16px 14px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;max-height:calc(2.8em + 16px);overflow:hidden;flex:none}
 .cap a.tag,.tx a.tag{color:var(--acc)}
-.badge{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;font-weight:600;line-height:1;padding:3px 6px;border:1px solid currentColor;border-radius:4px;white-space:nowrap;color:var(--mute);vertical-align:middle}
-.badge i{font-style:normal;opacity:.8}
-.t-dead2{color:#fff;background:#d92b2b;border-color:#d92b2b}.t-dead{color:#d92b2b}.t-smooth{color:#77746d}.t-func{color:#1b8a52}.t-big{color:#d9530f}.t-galaxy{color:#6b3fd6;background:#f1ebff}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--mute);vertical-align:middle}.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.badge i{font-style:normal;opacity:.7;font-weight:500}
+.t-dead2{color:#c81e1e;font-weight:800}.t-dead{color:#d9473a}.t-smooth{color:#8a877f}.t-func{color:#1b8a52}.t-big{color:#2f6fe0}.t-galaxy{color:#5b3df5;font-weight:800}
 .chead .badge{margin-top:3px}
 .stamp{position:absolute;right:10px;top:10px;z-index:2;background:var(--dead);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:4px}
 .burst{position:absolute;z-index:4;pointer-events:none;color:#fff;font-weight:800;font-size:28px;text-shadow:0 1px 4px rgba(0,0,0,.6);animation:burst .7s ease-out forwards}
@@ -299,8 +299,8 @@ const badge = k => { const t = tier(k); return `<span class="badge ${t.cls}">${t
 const avatar = (p, cls='av') => { const u = safeUrl(p?.avatar_url); return `<span class="${cls}">${u ? `<img src="${esc(u)}" alt="">` : esc((p?.username||'?')[0].toUpperCase())}</span>`; };
 
 const I = {
-  up:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 13h5v8h8v-8h5z"/></svg>',
-  down:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21 3 11h5V3h8v8h5z"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>',
   com:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.4 1.2 4.6 3.1 6.1L4 21l4.3-1.9c1.2.4 2.4.6 3.7.6 5.5 0 10-3.8 10-8.6S17.5 3 12 3"/></svg>',
   share:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 4v4C7 9 4 14 3 20c2.5-3.5 6-5 11-5v4l7-7.5z"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg>',
@@ -763,7 +763,7 @@ async function renderProfile(username){
   view.innerHTML = `<div class="scrollv"><div class="page prof">
     <div class="phead">${avatar(p)}<div><h1>${esc(p.username)}</h1><span class="badge ${t.cls}">${t.name}</span></div></div>
     <div class="meter"><div class="k" style="color:${p.karma<0?'var(--dead)':p.karma>=100?'var(--up)':'var(--ink)'}">${p.karma.toLocaleString()}</div>
-      <div class="lab">karma</div>
+      <div class="lab">rep</div>
       <div class="cells">${Array.from({length:10},(_,i)=>`<i class="${i < Math.round(pos/10) ? 'f'+(p.karma<0?' neg':'') : ''}"></i>`).join('')}</div><div class="ends"><span>Braindead</span><span>Galaxy brain</span></div></div>
     <div class="stats"><div><b>${list.length}</b><span>${list.length===1?'post':'posts'}</span></div><div><b id="fCount">${fmt(followers)}</b><span>${followers===1?'follower':'followers'}</span></div><div><b>${fmt(fg.count||0)}</b><span>following</span></div></div>
     ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:''}
@@ -806,8 +806,8 @@ async function renderRanks(which='top'){
   const q = sb.from('profiles').select('username,avatar_url,karma');
   const { data } = which==='top' ? await q.order('karma',{ascending:false}).limit(50) : await q.lt('karma',0).order('karma',{ascending:true}).limit(50);
   const list = data||[];
-  view.innerHTML = `<div class="scrollv"><div class="page"><h1>${which==='top'?'Top karma':'Most braindead'}</h1>
-    <p class="sub">${which==='top'?'Highest karma on Hivemind. Earned from upvotes on videos and comments.':'Downvoted into oblivion. Karma goes negative when people downvote you.'}</p>
+  view.innerHTML = `<div class="scrollv"><div class="page"><h1>${which==='top'?'Top rep':'Most braindead'}</h1>
+    <p class="sub">${which==='top'?'Highest rep on Hivemind. You earn it when people upvote your videos and comments.':'Downvoted into oblivion. Rep goes negative when people downvote you.'}</p>
     <div class="seg"><button data-w="top" class="${which==='top'?'on':''}">Top brains</button><button data-w="dead" class="${which==='dead'?'on':''}">Braindead</button></div>
     ${list.length ? list.map((u,i)=>`<a class="rk" href="#u-${esc(u.username)}"><span class="pos">${i+1}</span>${avatar(u)}<div><div class="nm">@${esc(u.username)}</div>${badge(u.karma)}</div><span class="kk" style="color:${u.karma<0?'var(--dead)':'var(--up)'}">${fmt(u.karma)}</span></a>`).join('')
       : `<p class="sub">${which==='dead'?'Nobody is braindead yet. Give it time.':'No users yet.'}</p>`}
