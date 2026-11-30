@@ -106,6 +106,34 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .info .meta{margin-top:2px;flex-wrap:nowrap}.info .meta button{white-space:nowrap}
 .frame .stamp{top:10px;right:10px}
 .frame .ov.at-bottom{bottom:42%}
+/* action sheet + admin */
+.act{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 18px;font-weight:600;text-align:left}
+.act small{display:block;color:var(--mute);font-weight:500}
+.act.danger{color:var(--dead)}
+.cdel{font-size:12px;color:var(--dead);font-weight:700;min-height:28px}
+.atabs{display:flex;gap:18px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.atabs button{flex:none;min-height:42px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.atabs button.on{color:var(--ink);border-color:var(--ink)}
+.atabs .ct{font-size:12px;background:var(--dead);color:#fff;border-radius:999px;padding:1px 6px;margin-left:4px}
+.qi{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.qi video{width:96px;height:150px;object-fit:cover;background:#111;border-radius:4px}
+.qi .who{font-weight:700}.qi .why{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.qi .cap2{font-size:14px;margin:0 0 8px;overflow-wrap:anywhere}
+.qi .btns{display:flex;gap:6px;flex-wrap:wrap}
+.qi .btns button{min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.qi .btns .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qi .btns .bad{color:var(--dead)}
+.flag{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--panel2);margin-right:4px}
+.urow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.urow .av{width:36px;height:36px;font-size:14px}
+.urow .grow{flex:1;min-width:0}
+.urow button{min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.wform{display:flex;gap:8px;margin-bottom:12px}
+.wform select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px}
+.statg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.statg div{border:1px solid var(--line);border-radius:8px;padding:12px}
+.statg b{display:block;font-size:26px;letter-spacing:-.02em}
+.statg span{font-size:13px;color:var(--mute)}
 /* bottom bar */
 .nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--navh) + var(--sb));padding-bottom:var(--sb);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--bg);border-top:1px solid var(--line);z-index:10}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);height:100%}
@@ -265,6 +293,12 @@ input:focus,textarea:focus{border-color:var(--ink)}
     </div>
   </div>
 
+  <div class="sheet" id="aSheet"><div class="dim" data-close></div>
+    <div class="pane" style="height:auto;max-height:80%">
+      <header><span id="aTitle"></span><button class="x" data-close aria-label="Close">✕</button></header>
+      <div class="list" id="aList" style="padding:6px 0 10px"></div>
+    </div>
+  </div>
   <div class="sheet" id="gSheet"><div class="dim" data-close></div>
     <div class="pane">
       <header><span>GIFs</span><button class="x" data-close aria-label="Close">✕</button></header>
@@ -319,9 +353,12 @@ const I = {
   vid:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h12v12H3zm13 4 5-3v10l-5-3z"/></svg>',
   pic:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v16H3zm2 13h14l-4.5-6-3.5 4.5-2.5-3z"/></svg>',
   flip:'<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M7 7h9V4l5 5-5 5v-3H7zm10 10H8v3l-5-5 5-5v3h9z"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h2v18H5zm3 1h9l-2 4 2 4H8z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>',
   mute:'<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M3 9h4l5-4v14l-5-4H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>',
   sound:'<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M3 9h4l5-4v14l-5-4H3zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4M13 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6"/></svg>'};
 
+const isAdmin = () => !!(myProfile && myProfile.is_admin);
 function needLogin(){ if(me) return false; toast('Log in first'); location.hash='#login'; return true; }
 
 /* ---------- auth ---------- */
@@ -381,7 +418,7 @@ function renderLogin(mode='login'){
 const POST_SEL = '*, profiles!posts_user_id_fkey(username, avatar_url, karma)';
 async function fetchFeed(mode){
   if(mode==='tag'){
-    const { data, error } = await sb.from('posts').select(POST_SEL).eq('media_type','video').contains('tags',[curTag]).order('created_at',{ascending:false}).limit(60);
+    const { data, error } = await sb.from('posts').select(POST_SEL).eq('media_type','video').eq('status','live').contains('tags',[curTag]).order('created_at',{ascending:false}).limit(60);
     if(error) throw error; return data||[];
   }
   if(mode==='following'){
@@ -389,10 +426,10 @@ async function fetchFeed(mode){
     const { data:f } = await sb.from('follows').select('following').eq('follower', me.id);
     const ids = (f||[]).map(r => r.following);
     if(!ids.length) return [];
-    const { data } = await sb.from('posts').select(POST_SEL).eq('media_type','video').in('user_id', ids).order('created_at',{ascending:false}).limit(60);
+    const { data } = await sb.from('posts').select(POST_SEL).eq('media_type','video').eq('status','live').in('user_id', ids).order('created_at',{ascending:false}).limit(60);
     return data||[];
   }
-  const { data, error } = await sb.from('posts').select(POST_SEL).eq('media_type','video').order('created_at',{ascending:false}).limit(mode==='new'?60:150);
+  const { data, error } = await sb.from('posts').select(POST_SEL).eq('media_type','video').eq('status','live').order('created_at',{ascending:false}).limit(mode==='new'?60:150);
   if(error) throw error;
   if(mode==='new') return data;
   const now = Date.now();
@@ -428,7 +465,7 @@ function slideHTML(p){
   const v = myVotes.get(p.id)||0, u = p.profiles||{}, mine = me && p.user_id===me.id;
   const comOff = p.allow_comments===false;
   return `<section class="slide" data-id="${p.id}"><div class="card">
-    <div class="frame">${mediaHTML(p)}${p.score <= -5 ? '<div class="stamp">Braindead take</div>' : ''}
+    <div class="frame">${mediaHTML(p)}${p.status==='review' ? '<div class="stamp" style="background:#b7791f">Under review</div>' : p.status==='removed' ? '<div class="stamp">Removed by moderators</div>' : p.score <= -5 ? '<div class="stamp">Braindead take</div>' : ''}
       <div class="over">
         <div class="vcol">
           <button class="vote up ${v===1?'on':''}" data-act="up" aria-label="Upvote">${I.up}</button>
@@ -441,6 +478,8 @@ function slideHTML(p){
           <div class="meta">
             <button class="${comOff?'off':''}" data-act="com">${I.com}<span class="n">${comOff?'Comments off':fmt(p.comment_count)+(p.comment_count===1?' comment':' comments')}</span></button>
             <button data-act="share">${I.share}Share</button>
+            ${!mine?`<button data-act="report" aria-label="Report post">${I.flag}</button>`:''}
+            ${isAdmin()?`<button data-act="admin" aria-label="Moderate post" style="color:var(--acc)">${I.shield}</button>`:''}
             ${mine?`<button data-act="del" aria-label="Delete post" style="margin-left:auto">${I.trash}</button>`:''}
           </div>
         </div>
@@ -518,6 +557,8 @@ async function slideAct(act, p, slide, btn){
   if(act==='up') return votePost(p, 1, slide);
   if(act==='down') return votePost(p, -1, slide);
   if(act==='com') return openComments(p);
+  if(act==='report') return reportPost(p);
+  if(act==='admin') return modPost(p, slide);
   if(act==='share'){
     const url = location.href.split('#')[0] + '#p-' + p.id;
     try{ await navigator.clipboard.writeText(url); toast('Link copied'); }catch{ toast(url); }
@@ -553,11 +594,14 @@ function paintComments(){
     const g = safeUrl(c.gif_url);
     return `<div class="c" data-cid="${c.id}"><a href="#u-${esc(u.username)}" data-close>${avatar(u)}</a>
       <div><div class="nm"><a href="#u-${esc(u.username)}" data-close>${esc(u.username)}</a>${badge(u.karma||0)}</div>
-      ${c.body?`<p class="tx">${tagify(c.body)}</p>`:''}${g?`<img class="gif" src="${esc(g)}" alt="GIF" loading="lazy">`:''}</div>
+      ${c.hidden?'<p class="tx" style="color:var(--mute);font-size:13px">Hidden, waiting for a moderator</p>':''}${c.body?`<p class="tx">${tagify(c.body)}</p>`:''}${isAdmin()?`<button class="cdel" data-cdel="${c.id}">Remove</button>`:''}${g?`<img class="gif" src="${esc(g)}" alt="GIF" loading="lazy">`:''}</div>
       <div class="cv"><button class="${v===1?'on up':''}" data-cv="1" aria-label="Upvote comment">${I.up}</button><span>${fmt(c.score)}</span><button class="${v===-1?'on down':''}" data-cv="-1" aria-label="Downvote comment">${I.down}</button></div></div>`;
   }).join('');
 }
 $('#cList').addEventListener('click', async e => {
+  const cd = e.target.closest('[data-cdel]');
+  if(cd){ const id = +cd.dataset.cdel; const { error } = await sb.from('comments').delete().eq('id', id);
+    if(error) return toast('Could not remove'); cPost.comments = cPost.comments.filter(c=>c.id!==id); cPost.comment_count = Math.max(0, cPost.comment_count-1); paintComments(); return toast('Comment removed'); }
   const sh = e.target.closest('[data-show]'); if(sh){ revealed.add(+sh.dataset.show); return paintComments(); }
   const b = e.target.closest('[data-cv]'); if(!b) return;
   if(needLogin()) return closeSheets();
@@ -580,7 +624,7 @@ $('#cForm').onsubmit = async e => {
   const body = $('#cInput').value.trim();
   if(!body && !pickedGif) return;
   const { data, error } = await sb.from('comments').insert({ post_id:cPost.id, user_id:me.id, body, gif_url:pickedGif }).select('*, profiles!comments_user_id_fkey(username, avatar_url, karma)').single();
-  if(error) return toast('Could not post comment');
+  if(error) return toast(/blocked|banned/i.test(error.message) ? error.message : 'Could not post comment');
   $('#cInput').value=''; pickedGif=null; paintChip();
   cPost.comments.push(data); cPost.comment_count++; paintComments();
   const n = view.querySelector(`.slide[data-id="${cPost.id}"] [data-act="com"] .n`); if(n) n.textContent = fmt(cPost.comment_count) + (cPost.comment_count===1?' comment':' comments');
@@ -757,7 +801,10 @@ function renderUpload(){
   $('#uRedo').onclick = reset;
   $('#uGo').onclick = async () => {
     if(!st.file) return;
-    const btn = $('#uGo'), err = $('#uErr'); btn.disabled = true; btn.textContent = 'Uploading…'; err.textContent = '';
+    const btn = $('#uGo'), err = $('#uErr'); btn.disabled = true; btn.textContent = 'Checking video…'; err.textContent = '';
+    const scan = await scanVideo(st.url);
+    if(scan.verdict === 'block'){ err.textContent = 'This video looks like it breaks the rules (nudity), so it can\'t be posted.'; btn.disabled=false; btn.textContent='Post'; return; }
+    btn.textContent = 'Uploading…';
     const type = (st.file.type || (st.kind==='image'?'image/jpeg':'video/mp4')).split(';')[0];
     const ext = ({'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[type] || (st.kind==='image'?'jpg':'mp4');
     const path = `${me.id}/${Date.now()}.${ext}`;
@@ -766,11 +813,13 @@ function renderUpload(){
     const caption = $('#uC').value.trim();
     const tags = [...new Set((caption.match(/#[a-z0-9_]{1,30}/gi)||[]).map(t=>t.slice(1).toLowerCase()))].slice(0,10);
     const row = { user_id: me.id, video_url: sb.storage.from('media').getPublicUrl(path).data.publicUrl, caption, media_type: st.kind,
-      filter: st.filter, overlay_text: st.ovText.trim() || null, overlay_color: st.ovColor, overlay_pos: st.ovPos, allow_comments: $('#uCom').checked, tags };
+      filter: st.filter, overlay_text: st.ovText.trim() || null, overlay_color: st.ovColor, overlay_pos: st.ovPos, allow_comments: $('#uCom').checked, tags,
+      status: scan.verdict === 'review' ? 'review' : 'live', mod_flags: scan.flags };
     const { data, error } = await sb.from('posts').insert(row).select('id').single();
     if(error){ sb.storage.from('media').remove([path]); err.textContent = error.message; btn.disabled=false; btn.textContent='Post'; return; }
     if(st.url) URL.revokeObjectURL(st.url);
-    toast('Posted'); location.hash = '#p-' + data.id;
+    const { data:chk } = await sb.from('posts').select('status').eq('id', data.id).maybeSingle();
+    toast(chk && chk.status==='review' ? 'Posted. A moderator will check it before it shows up.' : 'Posted'); location.hash = '#p-' + data.id;
   };
   setMode('record');
 }
@@ -808,9 +857,12 @@ async function renderProfile(username){
     </details>
     <div class="stats"><div><b>${list.length}</b><span>${list.length===1?'post':'posts'}</span></div><div><b id="fCount">${fmt(followers)}</b><span>${followers===1?'follower':'followers'}</span></div><div><b>${fmt(fg.count||0)}</b><span>following</span></div></div>
     ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:''}
+    ${p.banned?'<p class="err" style="font-weight:700">This account is banned.</p>':''}
+    ${mine&&isAdmin()?'<a class="btn" href="#admin" style="width:100%;margin-bottom:8px">Admin dashboard</a>':''}
+    ${!mine&&isAdmin()?`<div class="row" style="margin-bottom:8px"><button class="btn ghost" id="banB" style="color:var(--dead)">${p.banned?'Unban':'Ban'} ${esc(p.username)}</button></div>`:''}
     <div class="row">${mine?`<button class="btn ghost" id="edit">Edit profile</button><button class="btn ghost" id="out">Log out</button>`:`<button class="btn" id="fol">${following?'Following':'Follow'}</button>`}</div>
     <div id="editBox"></div>
-    <div class="grid3">${list.map(x=>`<a href="#" data-open="${x.id}">${x.media_type==='image'?`<img class="${fxc(x.filter).trim()}" src="${esc(safeUrl(x.video_url))}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:`<video class="${fxc(x.filter).trim()}" src="${esc(safeUrl(x.video_url))}#t=0.5" preload="metadata" muted playsinline></video>`}<span>${fmt(x.score)} pts</span></a>`).join('')}</div>
+    <div class="grid3">${list.map(x=>`<a href="#" data-open="${x.id}">${x.media_type==='image'?`<img class="${fxc(x.filter).trim()}" src="${esc(safeUrl(x.video_url))}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:`<video class="${fxc(x.filter).trim()}" src="${esc(safeUrl(x.video_url))}#t=0.5" preload="metadata" muted playsinline></video>`}<span>${x.status&&x.status!=='live'?(x.status==='review'?'In review':'Removed'):fmt(x.score)+' pts'}</span></a>`).join('')}</div>
     ${!list.length?`<p class="sub" style="margin-top:24px">${mine?'You haven\'t posted yet.':'No videos yet.'}</p>`:''}
   </div></div>`;
   view.querySelector('.grid3').onclick = e => { const a = e.target.closest('[data-open]'); if(!a) return; e.preventDefault(); renderFeed('user', list.slice(), +a.dataset.open); };
@@ -831,6 +883,7 @@ async function renderProfile(username){
       };
     };
   } else {
+    const bb = $('#banB'); if(bb) bb.onclick = async () => { const { error } = await sb.from('profiles').update({ banned: !p.banned }).eq('id', p.id); if(error) return toast('Could not update'); toast(p.banned?'Unbanned':'Banned'); renderProfile(p.username); };
     $('#fol').onclick = async () => {
       if(needLogin()) return; const b = $('#fol'); b.disabled = true;
       const { error } = following ? await sb.from('follows').delete().eq('follower',me.id).eq('following',p.id) : await sb.from('follows').insert({ follower:me.id, following:p.id });
@@ -856,6 +909,158 @@ async function renderRanks(which='top'){
   view.querySelectorAll('[data-w]').forEach(b => b.onclick = () => renderRanks(b.dataset.w));
 }
 
+/* ---------- action sheet, reports, moderation ---------- */
+function openSheet(title, items){
+  $('#aTitle').textContent = title;
+  $('#aList').innerHTML = items.map((it,i)=>`<button class="act${it.danger?' danger':''}" data-i="${i}"><span>${esc(it.label)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</span></button>`).join('');
+  $('#aList').onclick = e => { const b = e.target.closest('[data-i]'); if(!b) return; $('#aSheet').classList.remove('open'); items[+b.dataset.i].run(); };
+  $('#aSheet').classList.add('open');
+}
+function reportPost(p){
+  if(needLogin()) return;
+  const reasons = [['nudity','Nudity or sexual content'],['violence','Violence or gore'],['hate','Hate or slurs'],['harassment','Bullying or harassment'],['spam','Spam or scam'],['other','Something else']];
+  openSheet('Why are you reporting this?', reasons.map(([k,l]) => ({ label:l, run: async () => {
+    const { error } = await sb.from('reports').insert({ post_id:p.id, reporter:me.id, reason:k });
+    toast(error ? (/duplicate|unique/i.test(error.message) ? 'You already reported this' : 'Could not send report') : 'Thanks. A moderator will look at it.');
+  }})));
+}
+function modPost(p, slide){
+  const u = p.profiles||{};
+  openSheet('Moderate post', [
+    { label: p.status==='live' ? 'Hide (send to review)' : 'Approve and show', sub: p.status==='live' ? 'Takes it out of feeds until approved' : 'Puts it back in feeds', run: () => setStatus(p, p.status==='live'?'review':'live') },
+    { label:'Remove', sub:'Hidden from everyone except the poster', danger:true, run: () => setStatus(p, 'removed') },
+    { label:'Delete forever', sub:'Deletes the post and the video file', danger:true, run: () => hardDelete(p, slide) },
+    { label:`Ban @${u.username||'user'}`, sub:'They can no longer post or comment', danger:true, run: () => setBan(p.user_id, true) },
+  ]);
+}
+async function setStatus(p, status){
+  const { error } = await sb.from('posts').update({ status }).eq('id', p.id);
+  if(error) return toast('Could not update');
+  p.status = status; if(status !== 'review') await sb.from('reports').update({ resolved:true }).eq('post_id', p.id);
+  toast(status==='live'?'Approved':status==='review'?'Sent to review':'Removed');
+}
+async function hardDelete(p, slide){
+  const { error } = await sb.from('posts').delete().eq('id', p.id);
+  if(error) return toast('Could not delete');
+  const m = (p.video_url||'').split('/media/')[1]; if(m) sb.storage.from('media').remove([decodeURIComponent(m)]);
+  slide && slide.remove(); toast('Deleted');
+}
+async function setBan(uid, banned){
+  const { error } = await sb.from('profiles').update({ banned }).eq('id', uid);
+  toast(error ? 'Could not update' : banned ? 'User banned' : 'User unbanned');
+}
+
+/* ---------- auto video checker (runs in the browser before upload) ---------- */
+const loadScript = src => new Promise((ok, no) => { if(document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+let nsfwModel = null;
+async function scanVideo(url){
+  try{
+    if(!nsfwModel){
+      await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/nsfwjs@2.4.2/dist/nsfwjs.min.js');
+      nsfwModel = await window.nsfwjs.load();
+    }
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = url;
+    await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = no; setTimeout(no, 15000); });
+    if(!isFinite(v.duration)){ // recorded webm: force the browser to work out the length
+      v.currentTime = 1e9; await new Promise(ok => { v.ontimeupdate = () => { v.ontimeupdate = null; ok(); }; setTimeout(ok, 3000); });
+    }
+    const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 10;
+    const c = document.createElement('canvas'); c.width = 224; c.height = 224; const g = c.getContext('2d');
+    let worst = 0, sexy = 0;
+    for(let i = 0; i < 8; i++){
+      v.currentTime = Math.min(dur - 0.05, (dur * (i + 0.5)) / 8);
+      await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 2500); });
+      g.drawImage(v, 0, 0, 224, 224);
+      const preds = await nsfwModel.classify(c);
+      const pr = Object.fromEntries(preds.map(x => [x.className, x.probability]));
+      worst = Math.max(worst, (pr.Porn||0) + (pr.Hentai||0)); sexy = Math.max(sexy, pr.Sexy||0);
+    }
+    if(worst >= 0.7) return { verdict:'block', flags:['nsfw'] };
+    if(worst >= 0.35 || sexy >= 0.8) return { verdict:'review', flags:['maybe_nsfw'] };
+    return { verdict:'ok', flags:[] };
+  }catch(e){
+    return { verdict:'ok', flags:['unscanned'] };
+  }
+}
+
+/* ---------- admin dashboard ---------- */
+async function renderAdmin(tab='queue'){
+  if(!isAdmin()){ view.innerHTML = '<div class="empty"><div><h2>Admins only</h2><a class="btn" href="#foryou">Back to feed</a></div></div>'; return; }
+  view.innerHTML = '<div class="spin"></div>';
+  const [q, r] = await Promise.all([
+    sb.from('posts').select('id',{count:'exact',head:true}).eq('status','review'),
+    sb.from('reports').select('id',{count:'exact',head:true}).eq('resolved',false)]);
+  const tabs = [['queue','Review queue',q.count],['reports','Reports',r.count],['users','Users'],['words','Blocked words'],['flags','Unscanned'],['stats','Stats']];
+  view.innerHTML = `<div class="scrollv"><div class="page"><h1>Admin</h1><p class="sub">Only you can see this.</p>
+    <div class="atabs">${tabs.map(([k,l,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}${n?`<span class="ct">${n}</span>`:''}</button>`).join('')}</div>
+    <div id="aBody"><div class="spin" style="margin:40px auto"></div></div></div></div>`;
+  view.querySelector('.atabs').onclick = e => { const b = e.target.closest('[data-t]'); if(b) renderAdmin(b.dataset.t); };
+  const body = $('#aBody');
+  const postRow = (p, why, extra='') => `<div class="qi" data-pid="${p.id}"><video src="${esc(safeUrl(p.video_url))}#t=0.5" class="${fxc(p.filter).trim()}" preload="metadata" muted playsinline controls></video>
+    <div><div class="who"><a href="#u-${esc(p.profiles?.username||'')}">@${esc(p.profiles?.username||'?')}</a></div>
+    <div class="why">${why}</div>${p.caption?`<p class="cap2">${esc(p.caption)}</p>`:''}${p.overlay_text?`<p class="cap2" style="color:var(--mute)">Text: ${esc(p.overlay_text)}</p>`:''}
+    <div class="btns"><button class="ok" data-a="live">Approve</button><button class="bad" data-a="removed">Remove</button><button class="bad" data-a="delete">Delete</button><button class="bad" data-a="ban">Ban user</button>${extra}</div></div></div>`;
+  const flagTxt = f => ({words:'Blocked word',low_rep:'Braindead poster',reported:'Reported 3+ times',maybe_nsfw:'Scanner: maybe nudity',nsfw:'Scanner: nudity',unscanned:'Not scanned'})[f] || f;
+  async function postActions(list){
+    body.onclick = async e => {
+      const b = e.target.closest('[data-a]'); if(!b) return;
+      const row = b.closest('[data-pid]'), p = list.find(x=>x.id === +row.dataset.pid), a = b.dataset.a;
+      if(a==='delete') await hardDelete(p, row);
+      else if(a==='ban') await setBan(p.user_id, true);
+      else if(a==='dismiss'){ await sb.from('reports').update({ resolved:true }).eq('post_id', p.id); row.remove(); toast('Reports dismissed'); }
+      else { await setStatus(p, a); row.remove(); }
+    };
+  }
+  if(tab==='queue' || tab==='flags'){
+    let qy = sb.from('posts').select(POST_SEL).order('created_at',{ascending:false}).limit(50);
+    qy = tab==='queue' ? qy.eq('status','review') : qy.contains('mod_flags',['unscanned']).eq('status','live');
+    const { data } = await qy; const list = data||[];
+    body.innerHTML = list.length ? list.map(p => postRow(p, (p.mod_flags||[]).map(f=>`<span class="flag">${esc(flagTxt(f))}</span>`).join('') || 'Sent to review')).join('')
+      : `<p class="sub">${tab==='queue'?'Nothing waiting for review.':'Every live video has been scanned.'}</p>`;
+    return postActions(list);
+  }
+  if(tab==='reports'){
+    const { data } = await sb.from('reports').select('post_id, reason').eq('resolved',false).not('post_id','is',null).limit(500);
+    const by = new Map(); (data||[]).forEach(x => { const m = by.get(x.post_id) || {}; m[x.reason] = (m[x.reason]||0)+1; by.set(x.post_id, m); });
+    if(!by.size){ body.innerHTML = '<p class="sub">No open reports.</p>'; return; }
+    const { data:ps } = await sb.from('posts').select(POST_SEL).in('id', [...by.keys()]);
+    const list = (ps||[]).sort((a,b)=>Object.values(by.get(b.id)).reduce((x,y)=>x+y,0)-Object.values(by.get(a.id)).reduce((x,y)=>x+y,0));
+    body.innerHTML = list.map(p => postRow(p, Object.entries(by.get(p.id)).map(([k,n])=>`<span class="flag">${esc(k)} ×${n}</span>`).join(''), '<button data-a="dismiss">Dismiss</button>')).join('');
+    return postActions(list);
+  }
+  if(tab==='users'){
+    body.innerHTML = `<input id="uq" placeholder="Search usernames" autocomplete="off" style="margin-bottom:10px"><div id="ul"></div>`;
+    const load = async (term='') => {
+      let qy = sb.from('profiles').select('id,username,avatar_url,karma,banned,is_admin').order('created_at',{ascending:false}).limit(50);
+      if(term) qy = qy.ilike('username', `%${term.replace(/[%_]/g,'')}%`);
+      const { data } = await qy;
+      $('#ul').innerHTML = (data||[]).map(u => `<div class="urow" data-uid="${u.id}">${avatar(u)}<div class="grow"><a href="#u-${esc(u.username)}" style="font-weight:700">@${esc(u.username)}</a>${u.is_admin?' <span class="flag">admin</span>':''}${u.banned?' <span class="flag" style="color:var(--dead)">banned</span>':''}<div>${badge(u.karma)}</div></div>
+        ${u.is_admin?'':`<button data-ban="${u.banned?0:1}" style="${u.banned?'':'color:var(--dead)'}">${u.banned?'Unban':'Ban'}</button>`}</div>`).join('') || '<p class="sub">No users found.</p>';
+    };
+    let t; $('#uq').oninput = e => { clearTimeout(t); t = setTimeout(()=>load(e.target.value.trim()), 300); };
+    $('#ul').onclick = async e => { const b = e.target.closest('[data-ban]'); if(!b) return; await setBan(b.closest('[data-uid]').dataset.uid, b.dataset.ban==='1'); load($('#uq').value.trim()); };
+    return load();
+  }
+  if(tab==='words'){
+    const draw = async () => {
+      const { data } = await sb.from('blocked_words').select('*').order('word');
+      $('#wl').innerHTML = (data||[]).map(w => `<div class="urow"><div class="grow"><b>${esc(w.word)}</b> <span class="flag">${w.action==='block'?'blocks post':'sends to review'}</span></div><button data-del="${esc(w.word)}">Remove</button></div>`).join('') || '<p class="sub">No blocked words yet.</p>';
+    };
+    body.innerHTML = `<p class="sub" style="margin-bottom:10px">Checked against captions, text on videos and comments. "Block" stops the post outright; "Review" hides it until you approve it.</p>
+      <form class="wform" id="wf"><input id="ww" placeholder="word or phrase" maxlength="40" autocomplete="off"><select id="wa"><option value="review">Review</option><option value="block">Block</option></select><button class="btn" style="min-height:44px">Add</button></form><div id="wl"></div>`;
+    $('#wf').onsubmit = async e => { e.preventDefault(); const word = $('#ww').value.trim().toLowerCase(); if(word.length < 2) return;
+      const { error } = await sb.from('blocked_words').upsert({ word, action:$('#wa').value }); if(error) return toast('Could not add'); $('#ww').value=''; draw(); };
+    $('#wl').onclick = async e => { const b = e.target.closest('[data-del]'); if(!b) return; await sb.from('blocked_words').delete().eq('word', b.dataset.del); draw(); };
+    return draw();
+  }
+  if(tab==='stats'){
+    const c = (t, f) => { let q = sb.from(t).select('*',{count:'exact',head:true}); return (f ? f(q) : q).then(r => r.count||0); };
+    const [users, posts, live, review, removed, comments, banned] = await Promise.all([c('profiles'), c('posts'), c('posts', q=>q.eq('status','live')), c('posts', q=>q.eq('status','review')), c('posts', q=>q.eq('status','removed')), c('comments'), c('profiles', q=>q.eq('banned',true))]);
+    body.innerHTML = `<div class="statg">${[['Users',users],['Videos',posts],['Live',live],['In review',review],['Removed',removed],['Comments',comments],['Banned',banned],['Open reports',r.count||0]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
+  }
+}
+
 /* ---------- router ---------- */
 async function route(){
   closeSheets(); io && io.disconnect(); stopCam();
@@ -870,6 +1075,7 @@ async function route(){
   if(h.startsWith('t-')){ curTag = decodeURIComponent(h.slice(2)).toLowerCase().replace(/[^a-z0-9_]/g,''); return renderFeed('tag'); }
   if(h.startsWith('u-')) return renderProfile(decodeURIComponent(h.slice(2)));
   if(h==='ranks') return renderRanks();
+  if(h==='admin'){ if(me && !myProfile) await loadMe(); return renderAdmin(); }
   if(h==='upload') return renderUpload();
   if(h==='login') return me ? (location.hash='#foryou') : renderLogin();
   if(h==='me'){ if(!me) return renderLogin(); if(!myProfile) await loadMe(); return myProfile ? renderProfile(myProfile.username) : renderLogin(); }
