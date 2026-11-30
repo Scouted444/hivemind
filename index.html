@@ -160,13 +160,24 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .phead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
 .prof .av{width:72px;height:72px;font-size:28px}
 .prof h1{font-size:24px;margin:0}
-.meter{margin:14px 0;padding:14px 0;border-block:1px solid var(--line)}
-.meter .k{font-size:clamp(34px,10vw,44px);font-weight:800;line-height:1;letter-spacing:-.03em}
-.meter .lab{font-size:13px;color:var(--mute);margin-top:6px;display:flex;gap:8px;align-items:center}
+.rep{margin:12px 0 14px;border-block:1px solid var(--line)}
+.rep summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;font-size:15px;color:var(--mute)}
+.rep summary::-webkit-details-marker{display:none}
+.rep summary b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.rep summary .badge{margin-left:4px}
+.rep .chev{margin-left:auto;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+.rep[open] .chev{transform:rotate(-135deg) translateY(-2px)}
+.repbody{padding:2px 0 14px}
+.repbody .next{margin:10px 0 12px;font-size:14px}
+.rrow{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.rrow span{color:var(--mute)}
+.ladder{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.ladder div{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:13px;color:var(--mute);border-radius:6px}
+.ladder div.cur{background:var(--panel);color:var(--ink);font-weight:600}
 .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:14px 0 6px}
 .cells i{height:6px;background:var(--panel2)}
 .cells i.f{background:var(--acc)}.cells i.f.neg{background:var(--dead)}
-.meter .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .stats{display:flex;gap:24px;margin:4px 0 14px}
 .stats b{font-size:17px;margin-right:4px}.stats span{font-size:14px;color:var(--mute)}
 .stats div{display:flex;align-items:baseline}
@@ -752,19 +763,31 @@ async function renderProfile(username){
   const { data:p } = await sb.from('profiles').select('*').eq('username', username).maybeSingle();
   if(!p){ view.innerHTML = '<div class="empty"><div><h2>No such brain</h2><a class="btn" href="#foryou">Back to feed</a></div></div>'; return; }
   const mine = me && me.id === p.id;
-  const [{ data:ups }, fr, fg, amF] = await Promise.all([
+  const [{ data:ups }, fr, fg, amF, cr] = await Promise.all([
     sb.from('posts').select(POST_SEL).eq('user_id', p.id).eq('media_type','video').order('created_at',{ascending:false}).limit(90),
     sb.from('follows').select('*',{count:'exact',head:true}).eq('following', p.id),
     sb.from('follows').select('*',{count:'exact',head:true}).eq('follower', p.id),
-    me && !mine ? sb.from('follows').select('follower').eq('follower', me.id).eq('following', p.id).maybeSingle() : Promise.resolve({data:null})]);
+    me && !mine ? sb.from('follows').select('follower').eq('follower', me.id).eq('following', p.id).maybeSingle() : Promise.resolve({data:null}),
+    sb.from('comments').select('score').eq('user_id', p.id).limit(5000)]);
+  const comRep = (cr.data||[]).reduce((a,c)=>a+c.score, 0);
   const list = ups||[], t = tier(p.karma);
+  const nt = TIERS[TIERS.indexOf(t)+1];
+  const next = !nt ? 'Top rank. Nowhere left to climb.' : `${(nt.min - p.karma).toLocaleString()} more rep to reach <span class="badge ${nt.cls}">${nt.name}</span>`;
   const pos = Math.max(2, Math.min(98, 40 + (p.karma >= 0 ? Math.log10(p.karma+1)/Math.log10(1001)*58 : -Math.log10(-p.karma+1)/Math.log10(101)*40)));
   let following = !!amF.data, followers = fr.count||0;
   view.innerHTML = `<div class="scrollv"><div class="page prof">
-    <div class="phead">${avatar(p)}<div><h1>${esc(p.username)}</h1><span class="badge ${t.cls}">${t.name}</span></div></div>
-    <div class="meter"><div class="k" style="color:${p.karma<0?'var(--dead)':p.karma>=100?'var(--up)':'var(--ink)'}">${p.karma.toLocaleString()}</div>
-      <div class="lab">rep</div>
-      <div class="cells">${Array.from({length:10},(_,i)=>`<i class="${i < Math.round(pos/10) ? 'f'+(p.karma<0?' neg':'') : ''}"></i>`).join('')}</div><div class="ends"><span>Braindead</span><span>Galaxy brain</span></div></div>
+    <div class="phead">${avatar(p)}<div><h1>${esc(p.username)}</h1></div></div>
+    <details class="rep">
+      <summary><b style="color:${p.karma<0?'var(--dead)':p.karma>=100?'var(--up)':'var(--ink)'}">${p.karma.toLocaleString()}</b> rep <span class="badge ${t.cls}">${t.name}</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="repbody">
+        <div class="cells">${Array.from({length:10},(_,i)=>`<i class="${i < Math.round(pos/10) ? 'f'+(p.karma<0?' neg':'') : ''}"></i>`).join('')}</div>
+        <div class="ends"><span>Braindead</span><span>Galaxy brain</span></div>
+        <p class="next">${next}</p>
+        <div class="rrow"><span>From videos</span><b>${(p.karma - comRep).toLocaleString()}</b></div>
+        <div class="rrow"><span>From comments</span><b>${comRep.toLocaleString()}</b></div>
+        <div class="ladder">${TIERS.slice().reverse().map(x=>`<div class="${x===t?'cur':''}"><span class="badge ${x.cls}">${x.name}</span><span>${x.min===-Infinity?`${x.max} or lower`:x.max===Infinity?`${x.min}+`:`${x.min} to ${x.max}`}</span></div>`).join('')}</div>
+      </div>
+    </details>
     <div class="stats"><div><b>${list.length}</b><span>${list.length===1?'post':'posts'}</span></div><div><b id="fCount">${fmt(followers)}</b><span>${followers===1?'follower':'followers'}</span></div><div><b>${fmt(fg.count||0)}</b><span>following</span></div></div>
     ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:''}
     <div class="row">${mine?`<button class="btn ghost" id="edit">Edit profile</button><button class="btn ghost" id="out">Log out</button>`:`<button class="btn" id="fol">${following?'Following':'Follow'}</button>`}</div>
