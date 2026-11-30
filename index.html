@@ -11,9 +11,9 @@
 /* VOICE: plain-spoken and sure of itself, like a site a small team built by hand.
    IDEA: a forum that happens to be video. Posts read like posts: who, the clip, the score, the words.
    PICTURE: the clip framed between a name row and an action row; karma shown as flair tags.
-   COLOUR: flat ink black #0f0f0f, paper white text, one signal orange #ff5b2e for up and action, steel blue #5b8cff for down. No gradients.
+   COLOUR: plain white page, ink black text, videos in a black frame, one signal orange #ff5b2e for up and action, steel blue #5b8cff for down. No gradients.
    TYPE: Schibsted Grotesk throughout, tabular numbers. LAYOUT: one column, plain bottom bar. */
-:root{--bg:#0f0f0f;--panel:#171717;--panel2:#212121;--line:#2b2b2b;--ink:#f1efea;--mute:#8e8c87;--acc:#ff5b2e;--up:#ff5b2e;--down:#5b8cff;--dead:#ff4040;
+:root{--bg:#ffffff;--panel:#f4f4f2;--panel2:#eaeae7;--line:#e4e3df;--ink:#141414;--mute:#6f6d68;--acc:#ff4f1f;--up:#ff4f1f;--down:#3d6df2;--dead:#d92b2b;
   --navh:58px;--dock:58px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%;outline:none}
 input:focus,textarea:focus{border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#app{position:relative;height:100dvh;max-width:520px;margin:0 auto;overflow:hidden;border-inline:1px solid #1b1b1b}
+#app{position:relative;height:100dvh;max-width:520px;margin:0 auto;overflow:hidden;border-inline:1px solid var(--line)}
 #view{position:absolute;inset:0 0 calc(var(--navh) + var(--sb)) 0;overflow:hidden}
 .scrollv{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
 /* header */
@@ -39,15 +39,15 @@ input:focus,textarea:focus{border-color:var(--ink)}
 /* feed: a post is a name row, the clip, an action row, the words */
 .feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
 .feed::-webkit-scrollbar{display:none}
-.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding-top:calc(52px + var(--st));border-bottom:1px solid var(--line)}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding-top:calc(52px + var(--st));border-bottom:6px solid var(--panel)}
 .card{height:100%;display:flex;flex-direction:column}
 .chead{display:flex;align-items:center;gap:10px;padding:10px 14px;flex:none}
 .chead .nm{font-weight:700;font-size:15px;line-height:1.2}
 .chead .when{font-size:13px;color:var(--mute);margin-left:auto}
-.frame{position:relative;flex:1;min-height:0;background:#000;margin:0 8px;border-radius:6px;overflow:hidden}
+.frame{position:relative;flex:1;min-height:0;background:#111;margin:0 12px;border-radius:4px;overflow:hidden}
 .frame .media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .paused .frame::after{content:"Paused";position:absolute;left:12px;top:12px;font-size:13px;font-weight:700;background:var(--bg);padding:4px 8px;border-radius:4px;pointer-events:none}
-.av{width:40px;height:40px;border-radius:50%;background:#2e2a26;color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;overflow:hidden}
+.av{width:40px;height:40px;border-radius:50%;background:#1d1d1d;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
 .chead .av{width:34px;height:34px;font-size:14px}
 .bar{display:flex;align-items:center;gap:4px;padding:6px 8px 0;flex:none}
@@ -66,7 +66,7 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .cap a.tag,.tx a.tag{color:var(--acc)}
 .badge{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;font-weight:600;line-height:1;padding:3px 6px;border:1px solid currentColor;border-radius:4px;white-space:nowrap;color:var(--mute);vertical-align:middle}
 .badge i{font-style:normal;opacity:.8}
-.t-dead2{color:#ff4040;background:rgba(255,64,64,.12)}.t-dead{color:#ff7a6e}.t-smooth{color:#9a978f}.t-func{color:#5ecf95}.t-big{color:#ff8a3d}.t-galaxy{color:#b69bff;background:rgba(182,155,255,.1)}
+.t-dead2{color:#fff;background:#d92b2b;border-color:#d92b2b}.t-dead{color:#d92b2b}.t-smooth{color:#77746d}.t-func{color:#1b8a52}.t-big{color:#d9530f}.t-galaxy{color:#6b3fd6;background:#f1ebff}
 .chead .badge{margin-top:3px}
 .stamp{position:absolute;right:10px;top:10px;z-index:2;background:var(--dead);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:4px}
 .burst{position:absolute;z-index:4;pointer-events:none;color:#fff;font-weight:800;font-size:28px;text-shadow:0 1px 4px rgba(0,0,0,.6);animation:burst .7s ease-out forwards}
@@ -77,6 +77,22 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:8px;background:var(--acc);color:#fff;font-weight:700}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.5}
+/* post footer: reddit-style vote column + title + top comment */
+.foot{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:8px 14px 12px 6px;flex:none}
+.vcol{display:flex;flex-direction:column;align-items:center}
+.vcol .vote{height:34px}
+.vcol .score{font-size:16px;min-width:0;line-height:1.1}
+.pbody{min-width:0;padding-top:6px}
+.title{margin:0 0 4px;font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.title.none{color:var(--mute);font-weight:500;font-style:italic}
+.title a.tag{color:var(--acc)}
+.meta{display:flex;align-items:center;gap:2px;margin-left:-8px;flex-wrap:wrap}
+.meta button{min-height:36px;padding:0 8px;border-radius:6px;font-size:14px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px}
+.meta button svg{width:17px;height:17px}
+.meta button.off{opacity:.6}
+.topc{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 10px;border-left:3px solid var(--line);background:var(--panel);border-radius:0 6px 6px 0;font-size:14px;line-height:1.35;color:#3a3936;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.topc b{color:var(--ink);margin-right:6px}
+.topc .ts{color:var(--mute);font-weight:600;margin-right:6px}
 /* bottom bar */
 .nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--navh) + var(--sb));padding-bottom:var(--sb);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--bg);border-top:1px solid var(--line);z-index:10}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);height:100%}
@@ -87,13 +103,13 @@ input:focus,textarea:focus{border-color:var(--ink)}
 /* sheets */
 .sheet{position:absolute;inset:0;z-index:20;display:none}
 .sheet.open{display:block}
-.sheet .dim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
-.sheet .pane{position:absolute;left:0;right:0;bottom:0;height:74%;background:var(--panel);border-radius:12px 12px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;padding-bottom:var(--sb);animation:up .2s ease-out}
+.sheet .dim{position:absolute;inset:0;background:rgba(20,20,20,.45)}
+.sheet .pane{position:absolute;left:0;right:0;bottom:0;height:74%;background:var(--bg);border-radius:12px 12px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;padding-bottom:var(--sb);animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(30%)}}
 .pane header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
 .pane .x{width:44px;height:44px;display:grid;place-items:center;margin:-10px -10px -10px 0;color:var(--mute)}
 .list{flex:1;overflow-y:auto}
-.c{display:grid;grid-template-columns:32px 1fr auto;gap:10px;padding:12px 16px;border-bottom:1px solid #202020}
+.c{display:grid;grid-template-columns:32px 1fr auto;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .c .av{width:32px;height:32px;font-size:13px}
 .c .nm{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .c .tx{margin:3px 0 0;overflow-wrap:anywhere}
@@ -102,7 +118,7 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .c .cv button{width:34px;height:28px;display:grid;place-items:center}
 .c .cv svg{width:18px;height:18px}
 .c .cv .on.up{color:var(--up)}.c .cv .on.down{color:var(--down)}
-.hidden-c{padding:12px 16px;color:var(--mute);font-size:14px;border-bottom:1px solid #202020}
+.hidden-c{padding:12px 16px;color:var(--mute);font-size:14px;border-bottom:1px solid var(--line)}
 .hidden-c button{color:var(--ink);text-decoration:underline;font-weight:600;min-height:32px}
 .composer{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
 .composer .chip{position:relative}
@@ -141,13 +157,13 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .stats{display:flex;gap:24px;margin:4px 0 14px}
 .stats b{font-size:17px;margin-right:4px}.stats span{font-size:14px;color:var(--mute)}
 .stats div{display:flex;align-items:baseline}
-.bio{color:#d9d6cf;margin:0 0 14px;overflow-wrap:anywhere}
+.bio{color:#3a3936;margin:0 0 14px;overflow-wrap:anywhere}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row .btn{flex:1}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:20px -16px 0}
 .grid3 a{position:relative;aspect-ratio:3/4;background:var(--panel2);overflow:hidden}
 .grid3 video,.grid3 img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.grid3 span{position:absolute;left:6px;bottom:5px;font-weight:700;font-size:12px;text-shadow:0 1px 3px #000}
+.grid3 span{position:absolute;left:6px;bottom:5px;color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 3px #000}
 /* ranks */
 .rk{display:grid;grid-template-columns:28px 40px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .rk .av{width:40px;height:40px;font-size:15px}
@@ -171,7 +187,7 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .stage .media,.stage .live{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage .live.mirror{transform:scaleX(-1)}
 .stage .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
-.stage .pick{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);cursor:pointer;border:1px dashed #3a3a3a;border-radius:6px}
+.stage .pick{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#a9a7a2;cursor:pointer;border-radius:6px}.stage .pick b{color:#fff!important}
 .stage .pick svg{width:32px;height:32px;margin-bottom:6px}
 .stage .pick b{display:block;color:var(--ink);font-size:17px;margin-bottom:2px}
 .rec{position:absolute;left:50%;bottom:18px;width:72px;height:72px;margin-left:-36px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;z-index:2}
@@ -186,13 +202,13 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .chips button{flex:none;min-height:38px;padding:0 12px;border-radius:6px;border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mute)}
 .chips button.on{border-color:var(--ink);color:var(--ink)}
 .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.sw button.dot{width:28px;height:28px;border-radius:50%;border:1px solid #444}
+.sw button.dot{width:28px;height:28px;border-radius:50%;border:1px solid #bbb}
 .sw button.dot.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .sw .pos{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .sw .pos button{padding:7px 10px;font-size:13px;font-weight:600;color:var(--mute)}
 .sw .pos button.on{background:var(--ink);color:var(--bg)}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-block:1px solid var(--line);margin-bottom:14px;font-weight:600}
-.toggle input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:999px;background:#3a3a3a;position:relative;padding:0;border:0;flex:none;cursor:pointer}
+.toggle input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:999px;background:#cfcdc8;position:relative;padding:0;border:0;flex:none;cursor:pointer}
 .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .toggle input:checked{background:var(--acc)}.toggle input:checked::after{left:21px}
 .sec{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 6px}
@@ -249,6 +265,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const view = $('#view');
 let me = null, myProfile = null, muted = true, posts = [], myVotes = new Map(), io = null;
+let topComments = new Map();
 let curTag = '', camStream = null, recorder = null;
 let cPost = null, cVotes = new Map(), pickedGif = null, revealed = new Set();
 
@@ -358,6 +375,13 @@ async function fetchFeed(mode){
   const hot = p => (p.score + 1) / Math.pow((now - new Date(p.created_at)) / 36e5 + 2, 1.4);
   return data.sort((a,b) => hot(b) - hot(a)).slice(0, 60);
 }
+async function loadTopComments(list){
+  topComments = new Map();
+  const ids = list.filter(p => p.comment_count > 0).map(p => p.id);
+  if(!ids.length) return;
+  const { data } = await sb.from('comments').select('post_id, body, gif_url, score, profiles!comments_user_id_fkey(username)').in('post_id', ids).order('score',{ascending:false}).limit(400);
+  (data||[]).forEach(c => { if(!topComments.has(c.post_id)) topComments.set(c.post_id, c); });
+}
 async function loadMyVotes(list){
   myVotes = new Map();
   if(!me || !list.length) return;
@@ -377,22 +401,27 @@ const mediaHTML = (p, extra='') => {
 const ago = d => { const m = (Date.now() - new Date(d)) / 6e4; return m < 60 ? Math.max(1, m|0) + 'm' : m < 1440 ? (m/60|0) + 'h' : m < 43200 ? (m/1440|0) + 'd' : new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'}); };
 const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b4a"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="url(#lg)"/><circle cx="12" cy="13" r="5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="19" r="5" fill="none" stroke="#fff" stroke-width="2.6" opacity=".85"/></svg>';
 function slideHTML(p){
-  const v = myVotes.get(p.id)||0, u = p.profiles||{}, mine = me && p.user_id===me.id;
+  const v = myVotes.get(p.id)||0, u = p.profiles||{}, mine = me && p.user_id===me.id, tc = topComments.get(p.id);
+  const comOff = p.allow_comments===false;
   return `<section class="slide" data-id="${p.id}"><div class="card">
     <a class="chead" href="#u-${esc(u.username)}">${avatar(u)}<div><div class="nm">${esc(u.username)}</div>${badge(u.karma||0)}</div><span class="when">${ago(p.created_at)}</span></a>
     <div class="frame">${mediaHTML(p)}${p.score <= -5 ? '<div class="stamp">Braindead take</div>' : ''}</div>
-    <div class="bar">
-      <div class="voter">
+    <div class="foot">
+      <div class="vcol">
         <button class="vote up ${v===1?'on':''}" data-act="up" aria-label="Upvote">${I.up}</button>
         <span class="score ${v===1?'up':v===-1?'down':''}">${fmt(p.score)}</span>
         <button class="vote down ${v===-1?'on':''}" data-act="down" aria-label="Downvote">${I.down}</button>
       </div>
-      <button class="pill${p.allow_comments===false?' off':''}" data-act="com" aria-label="Comments">${I.com}<span class="n">${p.allow_comments===false?'Off':fmt(p.comment_count)}</span></button>
-      <span class="grow"></span>
-      ${mine?`<button class="pill ic" data-act="del" aria-label="Delete post">${I.trash}</button>`:''}
-      <button class="pill ic" data-act="share" aria-label="Copy link">${I.share}</button>
+      <div class="pbody">
+        ${p.caption?`<p class="title">${tagify(p.caption)}</p>`:'<p class="title none">No caption</p>'}
+        <div class="meta">
+          <button class="${comOff?'off':''}" data-act="com">${I.com}<span class="n">${comOff?'Comments off':fmt(p.comment_count)+(p.comment_count===1?' comment':' comments')}</span></button>
+          <button data-act="share">${I.share}Share</button>
+          ${mine?`<button data-act="del" aria-label="Delete post">${I.trash}Delete</button>`:''}
+        </div>
+        ${tc && !comOff ? `<button class="topc" data-act="com"><span class="ts">Top</span><b>${esc(tc.profiles?.username||'')}</b>${tc.body?esc(tc.body):'sent a GIF'}</button>` : ''}
+      </div>
     </div>
-    ${p.caption?`<p class="cap">${tagify(p.caption)}</p>`:''}
   </div></section>`;
 }
 function feedShell(mode){
@@ -409,7 +438,7 @@ async function renderFeed(mode, list, startId){
   try{ if(!list) list = await fetchFeed(mode); }catch(e){ list = []; toast('Could not load feed'); }
   if(list===null){ view.innerHTML = feedShell(mode)+`<div class="empty"><div><h2>Follow people</h2><p>Log in to see videos from the people you follow.</p><a class="btn" href="#login">Log in</a></div></div>`; bindFeedTop(); return; }
   if(!list.length){ view.innerHTML = feedShell(mode)+`<div class="empty"><div><h2>${mode==='following'?'Nobody followed yet':mode==='tag'?'Nothing tagged yet':'No posts yet'}</h2><p>${mode==='following'?'Follow people from Ranks to fill it up.':'Be the first to post something.'}</p><a class="btn" href="${mode==='following'?'#ranks':'#upload'}">${mode==='following'?'Browse ranks':'Post a video'}</a></div></div>`; bindFeedTop(); return; }
-  posts = list; await loadMyVotes(posts);
+  posts = list; await Promise.all([loadMyVotes(posts), loadTopComments(posts)]);
   view.innerHTML = feedShell(mode) + `<div class="feed" id="feed">${posts.map(slideHTML).join('')}</div>`;
   bindFeedTop(); bindFeed();
   if(startId){ const s = view.querySelector(`.slide[data-id="${startId}"]`); s && s.scrollIntoView(); }
@@ -530,7 +559,7 @@ $('#cForm').onsubmit = async e => {
   if(error) return toast('Could not post comment');
   $('#cInput').value=''; pickedGif=null; paintChip();
   cPost.comments.push(data); cPost.comment_count++; paintComments();
-  const n = view.querySelector(`.slide[data-id="${cPost.id}"] [data-act="com"] .n`); if(n) n.textContent = fmt(cPost.comment_count);
+  const n = view.querySelector(`.slide[data-id="${cPost.id}"] [data-act="com"] .n`); if(n) n.textContent = fmt(cPost.comment_count) + (cPost.comment_count===1?' comment':' comments');
   $('#cList').scrollTop = 1e9;
 };
 
